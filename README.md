@@ -1,0 +1,32 @@
+# Ticket to Ride Scorer
+
+An Android score keeper for the board game Ticket to Ride (Kotlin + Jetpack Compose).
+
+## Features
+- 2–5 players with names and train colors (remembers your last group)
+- Maps: USA, Europe (stations), USA 1910 (Globetrotter), USA Mega
+- Tap a route length to score it; trains left are tracked from 45 and the
+  final-round warning appears at 2 or fewer
+- Undo for any number of steps
+- End-of-game entry: tickets (completed / not completed), Longest Path
+  (ties allowed), unused stations
+- Results with full breakdown and rulebook tiebreaks (most completed tickets,
+  then Longest Path holder)
+- Game history with win counts, share results as text
+- In-progress game survives the app being closed; screen stays on while scoring
+
+## Scoring rules
+| Route length | 1 | 2 | 3 | 4 | 5 | 6 | 8 (Europe) |
+|---|---|---|---|---|---|---|---|
+| Points | 1 | 2 | 4 | 7 | 10 | 15 | 21 |
+
+Map rules live in `app/src/main/java/com/jvsantoro/ttrscore/model/Rules.kt`.
+Adding a map means adding an entry there.
+
+## Getting the APK
+Every push to `main` builds the app with GitHub Actions and publishes
+`ttr-scorer.apk` on the repo's **Releases** page. Open that page on your phone,
+download the APK, and allow installs from your browser when Android asks.
+
+## Building locally
+Open the folder in Android Studio (Ladybug or newer) and press Run.
