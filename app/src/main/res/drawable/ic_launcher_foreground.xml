@@ -1,20 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Simple train car: body, window strip and two wheels -->
+<!-- Original steam locomotive: chimney, boiler, cab, frame, cowcatcher, three wheels -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,30h48a8,8 0,0 1,8,8v28a8,8 0,0 1,-8,8h-48a8,8 0,0 1,-8,-8v-28a8,8 0,0 1,8,-8z" />
-    <path
-        android:fillColor="#B71C1C"
-        android:pathData="M32,38h44v14h-44z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32,80a6,6 0,1 0,12,0a6,6 0,1 0,-12,0z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M64,80a6,6 0,1 0,12,0a6,6 0,1 0,-12,0z" />
+    <!-- chimney -->
+    <path android:fillColor="#FBF5E6" android:pathData="M32,26h12v5h-12z" />
+    <path android:fillColor="#FBF5E6" android:pathData="M34,31h8v11h-8z" />
+    <!-- boiler -->
+    <path android:fillColor="#FBF5E6" android:pathData="M28,46a4,4 0,0 1,4,-4h28v20h-32z" />
+    <!-- dome -->
+    <path android:fillColor="#FBF5E6" android:pathData="M47,42a4,4 0,0 1,8,0z" />
+    <!-- cab with roof -->
+    <path android:fillColor="#FBF5E6" android:pathData="M58,31h22v31h-22z" />
+    <path android:fillColor="#FBF5E6" android:pathData="M55,26h28v5h-28z" />
+    <path android:fillColor="#7A1F1F" android:pathData="M63,35h12v10h-12z" />
+    <!-- frame and cowcatcher -->
+    <path android:fillColor="#E9C46A" android:pathData="M24,62h59v5h-59z" />
+    <path android:fillColor="#E9C46A" android:pathData="M24,62L18,74L26,74L26,62z" />
+    <!-- wheels -->
+    <path android:fillColor="#FBF5E6" android:pathData="M29,75a7,7 0,1 0,14,0a7,7 0,1 0,-14,0z" />
+    <path android:fillColor="#FBF5E6" android:pathData="M47,75a7,7 0,1 0,14,0a7,7 0,1 0,-14,0z" />
+    <path android:fillColor="#FBF5E6" android:pathData="M66,75a6,6 0,1 0,12,0a6,6 0,1 0,-12,0z" />
+    <path android:fillColor="#7A1F1F" android:pathData="M34,75a2,2 0,1 0,4,0a2,2 0,1 0,-4,0z" />
+    <path android:fillColor="#7A1F1F" android:pathData="M52,75a2,2 0,1 0,4,0a2,2 0,1 0,-4,0z" />
+    <path android:fillColor="#7A1F1F" android:pathData="M70,75a2,2 0,1 0,4,0a2,2 0,1 0,-4,0z" />
+    <!-- coupling rod -->
+    <path android:fillColor="#E9C46A" android:pathData="M36,74h36v2h-36z" />
 </vector>

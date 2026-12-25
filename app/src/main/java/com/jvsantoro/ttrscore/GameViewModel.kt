@@ -17,6 +17,9 @@ enum class Screen { SETUP, SCOREBOARD, END_GAME, RESULTS, HISTORY }
 
 data class SetupPlayer(val name: String, val color: TrainColor)
 
+/** The latest scoring action, shown on a ticket stub: text plus the point change. */
+data class ActionNote(val text: String, val points: String)
+
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val storage = Storage(app.filesDir)
 
@@ -30,7 +33,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** A past game opened from History (read-only results view). */
     var viewing by mutableStateOf<Game?>(null)
         private set
-    var lastAction by mutableStateOf<String?>(null)
+    var lastAction by mutableStateOf<ActionNote?>(null)
         private set
 
     val hasGameInProgress: Boolean get() = game?.finishedAt == null && game != null
@@ -75,14 +78,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val points = g.variant.routePoints[length] ?: return
         if (g.trainsLeft(playerId) < length) return
         save(g.copy(routes = g.routes + RouteEvent(playerId, length, points)))
-        lastAction = "${g.player(playerId).name} claimed a $length-train route (+$points)"
+        lastAction = ActionNote("${g.player(playerId).name} claimed a $length-train route", "+$points")
     }
 
     fun undo() {
         val g = game ?: return
         val last = g.routes.lastOrNull() ?: return
         save(g.copy(routes = g.routes.dropLast(1)))
-        lastAction = "Undid ${g.player(last.playerId).name}'s ${last.length}-train route (−${last.points})"
+        lastAction = ActionNote("Undid ${g.player(last.playerId).name}'s ${last.length}-train route", "−${last.points}")
     }
 
     /** Removes one specific claimed route; [index] is its position in [Game.routes]. */
@@ -90,7 +93,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val g = game ?: return
         val route = g.routes.getOrNull(index) ?: return
         save(g.copy(routes = g.routes.filterIndexed { i, _ -> i != index }))
-        lastAction = "Removed ${g.player(route.playerId).name}'s ${route.length}-train route (−${route.points})"
+        lastAction = ActionNote("Removed ${g.player(route.playerId).name}'s ${route.length}-train route", "−${route.points}")
     }
 
     fun goToEndGame() {

@@ -1,5 +1,6 @@
 package com.jvsantoro.ttrscore.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,25 +15,24 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,94 +63,104 @@ private fun nextColor(current: TrainColor, used: Set<TrainColor>): TrainColor {
     return current
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetupScreen(vm: GameViewModel) {
     var variant by remember { mutableStateOf(vm.defaultVariant()) }
     val players = remember { vm.defaultSetupPlayers().toMutableStateList() }
     var confirmReplace by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val rail = Rail.colors
 
     fun start() = vm.startGame(variant, players.toList())
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Ticket to Ride Scorer") },
-                actions = { TextButton(onClick = vm::openHistory) { Text("History") } },
-            )
-        }
+    RailScreen(
+        title = "Ticket to Ride",
+        subtitle = "Score keeper",
+        actions = { HeaderPillButton("History", vm::openHistory) },
+        bottomBar = {
+            RailBottomButton("Start game") { if (vm.hasGameInProgress) confirmReplace = true else start() }
+        },
     ) { pad ->
         LazyColumn(
             modifier = Modifier.padding(pad).fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val current = vm.game
             if (vm.hasGameInProgress && current != null) {
                 item {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("Game in progress", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "${current.variant.label} · " + current.players.joinToString { it.name },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = vm::resume) { Text("Resume") }
-                                TextButton(onClick = vm::discardGame) { Text("Discard") }
-                            }
+                    TicketStub(
+                        label = "Game in progress · " + current.players.joinToString { it.name },
+                        value = "Resume",
+                        container = rail.stubDark,
+                        contentColor = rail.onStubDark,
+                        valueColor = rail.stubAccent,
+                        onClick = vm::resume,
+                        fillWidth = true,
+                    )
+                }
+                item {
+                    TextButton(onClick = vm::discardGame) { Text("Discard the game in progress") }
+                }
+            }
+
+            item { Eyebrow("Choose your map", Modifier.padding(top = 4.dp)) }
+            items(MapVariant.entries) { v ->
+                val selected = v == variant
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = scheme.surface,
+                    border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = selected, onClick = { variant = v }, role = Role.RadioButton),
+                ) {
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
+                            colors = RadioButtonDefaults.colors(selectedColor = scheme.primary),
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        )
+                        Column {
+                            Text(v.label, style = MaterialTheme.typography.titleLarge.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize))
+                            Text(v.description, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                     }
                 }
             }
 
-            item { SectionTitle("Map") }
-            items(MapVariant.entries) { v ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = v == variant, onClick = { variant = v }, role = Role.RadioButton)
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = v == variant, onClick = null)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(v.label, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            v.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            item { SectionTitle("Players (${players.size})") }
+            item { Eyebrow("Passengers (${players.size})", Modifier.padding(top = 12.dp)) }
             item {
                 Text(
-                    "Tap a color dot to change a player's train color.",
+                    "Tap a locomotive to change that player's train color.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = scheme.onSurfaceVariant,
                 )
             }
             itemsIndexed(players) { i, p ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = {
-                        val used = players.filterIndexed { j, _ -> j != i }.map { it.color }.toSet()
-                        players[i] = p.copy(color = nextColor(p.color, used))
-                    }) {
-                        ColorDot(p.color, size = 28.dp)
+                    IconButton(
+                        onClick = {
+                            val used = players.filterIndexed { j, _ -> j != i }.map { it.color }.toSet()
+                            players[i] = p.copy(color = nextColor(p.color, used))
+                        },
+                        modifier = Modifier.padding(end = 4.dp),
+                    ) {
+                        LocomotiveBadge(p.color, size = 40.dp)
                     }
                     OutlinedTextField(
                         value = p.name,
                         onValueChange = { players[i] = p.copy(name = it.take(20)) },
                         placeholder = { Text("Player ${i + 1}") },
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = scheme.primary,
+                            unfocusedBorderColor = scheme.outline,
+                            focusedContainerColor = scheme.surface,
+                            unfocusedContainerColor = scheme.surface,
+                        ),
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Words,
                             imeAction = ImeAction.Next,
@@ -159,7 +169,7 @@ fun SetupScreen(vm: GameViewModel) {
                     )
                     if (players.size > MIN_PLAYERS) {
                         IconButton(onClick = { players.removeAt(i) }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Remove player")
+                            Icon(Icons.Filled.Close, contentDescription = "Remove player", tint = scheme.onSurfaceVariant)
                         }
                     } else {
                         Spacer(Modifier.width(48.dp))
@@ -168,34 +178,30 @@ fun SetupScreen(vm: GameViewModel) {
             }
             if (players.size < MAX_PLAYERS) {
                 item {
-                    OutlinedButton(onClick = {
-                        val used = players.map { it.color }.toSet()
-                        val color = TrainColor.entries.first { it !in used }
-                        players.add(SetupPlayer("", color))
-                    }) {
+                    OutlinedButton(
+                        onClick = {
+                            val used = players.map { it.color }.toSet()
+                            players.add(SetupPlayer("", TrainColor.entries.first { it !in used }))
+                        },
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, scheme.primary),
+                        modifier = Modifier.height(48.dp),
+                    ) {
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Add player")
+                        Text("Add player", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
-
-            item {
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { if (vm.hasGameInProgress) confirmReplace = true else start() },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) {
-                    Text("Start game", style = MaterialTheme.typography.titleMedium)
-                }
-            }
+            item { Spacer(Modifier.height(8.dp)) }
         }
     }
 
     if (confirmReplace) {
         AlertDialog(
             onDismissRequest = { confirmReplace = false },
-            title = { Text("Start a new game?") },
+            containerColor = scheme.surface,
+            title = { Text("Start a new game?", style = MaterialTheme.typography.headlineSmall) },
             text = { Text("The game in progress will be discarded.") },
             confirmButton = {
                 TextButton(onClick = { confirmReplace = false; start() }) { Text("Start new") }
@@ -205,14 +211,4 @@ fun SetupScreen(vm: GameViewModel) {
             },
         )
     }
-}
-
-@Composable
-fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp),
-    )
 }

@@ -2,26 +2,24 @@ package com.jvsantoro.ttrscore.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,11 +34,13 @@ import com.jvsantoro.ttrscore.model.standings
 import java.text.DateFormat
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HistoryScreen(vm: GameViewModel) {
     val games = vm.history
     var toDelete by remember { mutableStateOf<Game?>(null) }
+    val scheme = MaterialTheme.colorScheme
+    val rail = Rail.colors
 
     // Wins per player name across all saved games (ties count for everyone tied).
     val wins = games
@@ -48,53 +48,51 @@ fun HistoryScreen(vm: GameViewModel) {
         .groupingBy { it }.eachCount()
         .entries.sortedByDescending { it.value }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("History") },
-                navigationIcon = {
-                    IconButton(onClick = vm::back) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
-        }
-    ) { pad ->
+    RailScreen(title = "History", subtitle = "Past journeys", onBack = vm::back) { pad ->
         LazyColumn(
             modifier = Modifier.padding(pad).fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (games.isEmpty()) {
-                item { Text("No finished games yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text("No finished games yet.", color = scheme.onSurfaceVariant) }
             } else {
-                item { SectionTitle("Wins") }
+                item { Eyebrow("Wins") }
                 item {
-                    Text(
-                        wins.joinToString(" · ") { "${it.key} ${it.value}" },
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        wins.forEach { (name, count) ->
+                            TicketStub(
+                                label = name.uppercase(),
+                                value = "$count",
+                                container = rail.stubDark,
+                                contentColor = rail.onStubDark,
+                                valueColor = rail.stubAccent,
+                            )
+                        }
+                    }
                 }
-                item { SectionTitle("Games (${games.size})") }
+                item { Eyebrow("Games (${games.size})", Modifier.padding(top = 8.dp)) }
             }
             items(games, key = { it.id }) { g ->
                 val st = g.standings()
-                Card(onClick = { vm.viewGame(g) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val winnerColor = st.first().score.player.color.color
+                PlayerCard(color = winnerColor, onClick = { vm.viewGame(g) }) {
+                    Row(Modifier.padding(start = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                                     .format(Date(g.finishedAt ?: g.startedAt)) + " · " + g.variant.label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = scheme.onSurfaceVariant,
                             )
+                            Spacer(Modifier.width(2.dp))
                             Text(
-                                st.joinToString("  ") { "${it.score.player.name} ${it.score.total}" },
+                                st.joinToString("   ") { "${it.score.player.name} ${it.score.total}" },
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
                         IconButton(onClick = { toDelete = g }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete game")
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete game", tint = scheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -105,7 +103,8 @@ fun HistoryScreen(vm: GameViewModel) {
     toDelete?.let { g ->
         AlertDialog(
             onDismissRequest = { toDelete = null },
-            title = { Text("Delete this game?") },
+            containerColor = scheme.surface,
+            title = { Text("Delete this game?", style = MaterialTheme.typography.headlineSmall) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteFromHistory(g.id); toDelete = null }) { Text("Delete") }
             },

@@ -51,11 +51,11 @@ enum class MapVariant(
 
 @Serializable
 enum class TrainColor(val label: String, val argb: Long) {
-    RED("Red", 0xFFD32F2F),
-    BLUE("Blue", 0xFF1976D2),
-    GREEN("Green", 0xFF388E3C),
-    YELLOW("Yellow", 0xFFFBC02D),
-    BLACK("Black", 0xFF424242),
+    RED("Red", 0xFFB3261E),
+    BLUE("Blue", 0xFF1F5FA8),
+    GREEN("Green", 0xFF2E7D4F),
+    YELLOW("Yellow", 0xFFD4A017),
+    BLACK("Black", 0xFF3B3B3B),
 }
 
 /** A player whose train stock drops to this many or fewer triggers the final round. */

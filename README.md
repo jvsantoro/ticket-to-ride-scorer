@@ -30,3 +30,9 @@ download the APK, and allow installs from your browser when Android asks.
 
 ## Building locally
 Open the folder in Android Studio (Ladybug or newer) and press Run.
+
+## Look and fonts
+The vintage railroad look (parchment, track strip, ticket stubs, train-car
+buttons, locomotive badges and icon) is original artwork drawn in code; it does
+not use any art from the Ticket to Ride game. Fonts: Playfair Display and
+Source Sans 3, both under the SIL Open Font License (see `licenses/`).
