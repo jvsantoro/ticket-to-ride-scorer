@@ -1,6 +1,15 @@
 package com.jvsantoro.ttrscore.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.onFocusEvent
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -57,7 +66,7 @@ import com.jvsantoro.ttrscore.model.Game
 import com.jvsantoro.ttrscore.model.PlayerScore
 import com.jvsantoro.ttrscore.model.scores
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EndGameScreen(vm: GameViewModel) {
     val game = vm.game ?: return
@@ -88,7 +97,8 @@ fun EndGameScreen(vm: GameViewModel) {
         },
     ) { pad ->
         LazyColumn(
-            modifier = Modifier.padding(pad).fillMaxSize(),
+            // Shrink the list above the keyboard so nothing is hidden behind it.
+            modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -107,12 +117,14 @@ fun EndGameScreen(vm: GameViewModel) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun EndGamePlayerCard(game: Game, score: PlayerScore, vm: GameViewModel) {
     val p = score.player
     val v = game.variant
     var entry by rememberSaveable(p.id) { mutableStateOf("") }
+    val buttonsInView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
     val value = entry.toIntOrNull()?.takeIf { it > 0 }
 
     fun add(completed: Boolean) {
@@ -162,9 +174,21 @@ private fun EndGamePlayerCard(game: Game, score: PlayerScore, vm: GameViewModel)
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { add(true) }),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusEvent { state -> focused = state.isFocused },
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // While typing a ticket value, keep both buttons on screen above the keyboard.
+            LaunchedEffect(focused, entry.isEmpty()) {
+                if (focused) {
+                    delay(350) // let the keyboard finish opening
+                    buttonsInView.bringIntoView()
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.bringIntoViewRequester(buttonsInView),
+            ) {
                 FilledTonalButton(onClick = { add(true) }, enabled = value != null, modifier = Modifier.weight(1f)) {
                     Text("✓ Completed")
                 }
