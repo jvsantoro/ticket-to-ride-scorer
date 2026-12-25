@@ -248,7 +248,7 @@ private fun OpenPlayerCard(game: Game, score: PlayerScore, vm: GameViewModel) {
                 ) {
                     Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Not completed")
+                    Text("Unfinished")
                 }
             }
 

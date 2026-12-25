@@ -1,6 +1,15 @@
 package com.jvsantoro.ttrscore.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.onFocusEvent
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,6 +72,7 @@ private fun nextColor(current: TrainColor, used: Set<TrainColor>): TrainColor {
     return current
 }
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun SetupScreen(vm: GameViewModel) {
     var variant by remember { mutableStateOf(vm.defaultVariant()) }
@@ -82,7 +92,8 @@ fun SetupScreen(vm: GameViewModel) {
         },
     ) { pad ->
         LazyColumn(
-            modifier = Modifier.padding(pad).fillMaxSize(),
+            // Shrink the list above the keyboard so the name being typed stays visible.
+            modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -139,7 +150,15 @@ fun SetupScreen(vm: GameViewModel) {
                 )
             }
             itemsIndexed(players) { i, p ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                val rowInView = remember { BringIntoViewRequester() }
+                var focused by remember { mutableStateOf(false) }
+                LaunchedEffect(focused) {
+                    if (focused) {
+                        delay(350) // let the keyboard finish opening
+                        rowInView.bringIntoView()
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.bringIntoViewRequester(rowInView)) {
                     IconButton(
                         onClick = {
                             val used = players.filterIndexed { j, _ -> j != i }.map { it.color }.toSet()
@@ -165,7 +184,9 @@ fun SetupScreen(vm: GameViewModel) {
                             capitalization = KeyboardCapitalization.Words,
                             imeAction = ImeAction.Next,
                         ),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .onFocusEvent { state -> focused = state.isFocused },
                     )
                     if (players.size > MIN_PLAYERS) {
                         IconButton(onClick = { players.removeAt(i) }) {
