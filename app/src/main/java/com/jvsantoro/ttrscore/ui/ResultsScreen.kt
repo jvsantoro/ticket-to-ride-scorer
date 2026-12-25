@@ -132,6 +132,15 @@ private fun StandingCard(game: Game, st: Standing) {
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Line("Routes (${game.routeCount(s.player.id)})", s.routePoints)
+            val lengths = game.routes.filter { it.playerId == s.player.id }.map { it.length }
+            if (lengths.isNotEmpty()) {
+                Text(
+                    "Lengths claimed, in order: " + lengths.joinToString(", "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp, bottom = 2.dp),
+                )
+            }
             Line("Tickets completed (${s.ticketsCompleted})", s.ticketsGained)
             Line("Tickets not completed (${s.ticketsMissed})", -s.ticketsLost)
             if (v.longestPathBonus > 0) Line(v.longestPathName, s.longestPathBonus)

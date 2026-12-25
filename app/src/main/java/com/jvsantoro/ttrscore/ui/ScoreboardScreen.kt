@@ -13,8 +13,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.InputChip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -111,16 +118,23 @@ fun ScoreboardScreen(vm: GameViewModel) {
                 }
             }
             items(game.players, key = { it.id }) { p ->
-                PlayerScoreCard(game, p, onClaim = { len -> vm.claimRoute(p.id, len) })
+                PlayerScoreCard(
+                    game, p,
+                    onClaim = { len -> vm.claimRoute(p.id, len) },
+                    onRemove = { index -> vm.removeRoute(index) },
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun PlayerScoreCard(game: Game, player: Player, onClaim: (Int) -> Unit) {
+private fun PlayerScoreCard(game: Game, player: Player, onClaim: (Int) -> Unit, onRemove: (Int) -> Unit) {
     val trains = game.trainsLeft(player.id)
+    var showRoutes by rememberSaveable(player.id) { mutableStateOf(false) }
+    // Keep each route's position in the full log so the right one is removed.
+    val claimed = game.routes.withIndex().filter { it.value.playerId == player.id }
     OutlinedCard(
         border = BorderStroke(2.dp, player.color.color),
         modifier = Modifier.fillMaxWidth(),
@@ -165,6 +179,38 @@ private fun PlayerScoreCard(game: Game, player: Player, onClaim: (Int) -> Unit) 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("$length", style = MaterialTheme.typography.titleMedium)
                             Text("+$points", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+
+            if (claimed.isNotEmpty()) {
+                TextButton(
+                    onClick = { showRoutes = !showRoutes },
+                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                ) {
+                    Text(if (showRoutes) "Hide claimed routes" else "Show claimed routes (${claimed.size})")
+                }
+                if (showRoutes) {
+                    Text(
+                        "In the order claimed. Tap a route to remove it.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        claimed.forEach { (index, route) ->
+                            InputChip(
+                                selected = false,
+                                onClick = { onRemove(index) },
+                                label = { Text("${route.length} trains · +${route.points}") },
+                                trailingIcon = {
+                                    Icon(Icons.Filled.Close, contentDescription = "Remove route", Modifier.size(16.dp))
+                                },
+                            )
                         }
                     }
                 }

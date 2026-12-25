@@ -85,6 +85,14 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         lastAction = "Undid ${g.player(last.playerId).name}'s ${last.length}-train route (−${last.points})"
     }
 
+    /** Removes one specific claimed route; [index] is its position in [Game.routes]. */
+    fun removeRoute(index: Int) {
+        val g = game ?: return
+        val route = g.routes.getOrNull(index) ?: return
+        save(g.copy(routes = g.routes.filterIndexed { i, _ -> i != index }))
+        lastAction = "Removed ${g.player(route.playerId).name}'s ${route.length}-train route (−${route.points})"
+    }
+
     fun goToEndGame() {
         if (game != null) screen = Screen.END_GAME
     }
