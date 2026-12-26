@@ -1,6 +1,9 @@
 package com.jvsantoro.ttrscore.ui
 
 import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -56,7 +59,12 @@ fun ResultsScreen(vm: GameViewModel) {
     val winners = standings.filter { it.place == 1 }.map { it.score.player.name }
     val context = LocalContext.current
     val rail = Rail.colors
+    val haptic = LocalHapticFeedback.current
+    if (!fromHistory) {
+        LaunchedEffect(game.id) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+    }
 
+    Box(Modifier.fillMaxSize()) {
     RailScreen(
         title = "Final scores",
         subtitle = game.variant.label,
@@ -99,6 +107,9 @@ fun ResultsScreen(vm: GameViewModel) {
             item { WinnerBanner(winners, standings.wonOnTiebreak(), game) }
             items(standings, key = { it.score.player.id }) { st -> StandingCard(game, st) }
         }
+    }
+    // Confetti for a game that just finished (not when browsing history).
+    if (!fromHistory) ConfettiBurst(key = game.id)
     }
 }
 
@@ -204,7 +215,7 @@ private fun StandingCard(game: Game, st: Standing) {
                     Text("${st.place}", fontFamily = Playfair, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = rail.stubDark)
                 }
                 Spacer(Modifier.width(10.dp))
-                LocomotiveBadge(s.player.color, size = 32.dp)
+                TrainCarBadge(s.player.color, size = 40.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(s.player.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 ScoreText(s.total, fontSize = 34)

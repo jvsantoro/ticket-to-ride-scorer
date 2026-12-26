@@ -2,6 +2,12 @@ package com.jvsantoro.ttrscore.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -42,7 +48,18 @@ import com.jvsantoro.ttrscore.model.Player
 fun ScoreboardScreen(vm: GameViewModel) {
     val game = vm.game ?: return
     val rail = Rail.colors
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     KeepScreenOn()
+
+    // Whistle once when a claim starts the final round.
+    LaunchedEffect(vm.pendingWhistle) {
+        if (vm.pendingWhistle) {
+            playWhistle(context)
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            vm.whistlePlayed()
+        }
+    }
 
     RailScreen(
         title = game.variant.label,
@@ -92,7 +109,10 @@ fun ScoreboardScreen(vm: GameViewModel) {
             items(game.players, key = { it.id }) { p ->
                 PlayerScoreCard(
                     game, p,
-                    onClaim = { len -> vm.claimRoute(p.id, len) },
+                    onClaim = { len ->
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        vm.claimRoute(p.id, len)
+                    },
                     onRemove = { index -> vm.removeRoute(index) },
                 )
             }
@@ -109,10 +129,11 @@ private fun PlayerScoreCard(game: Game, player: Player, onClaim: (Int) -> Unit, 
     // Keep each route's position in the full log so the right one is removed.
     val claimed = game.routes.withIndex().filter { it.value.playerId == player.id }
 
+    Box {
     PlayerCard(color = player.color.color) {
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LocomotiveBadge(player.color)
+                TrainCarBadge(player.color)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(player.name, style = MaterialTheme.typography.titleLarge)
@@ -189,6 +210,14 @@ private fun PlayerScoreCard(game: Game, player: Player, onClaim: (Int) -> Unit, 
                 Spacer(Modifier.size(8.dp))
             }
         }
+    }
+    // A train in the player's color runs along the top of the card for each claim.
+    PassingTrain(
+        trigger = claimed.size,
+        cars = claimed.lastOrNull()?.value?.length ?: 1,
+        color = player.color.color,
+        modifier = Modifier.padding(top = 1.dp).clip(RoundedCornerShape(12.dp)),
+    )
     }
 }
 

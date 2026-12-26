@@ -144,7 +144,7 @@ fun SetupScreen(vm: GameViewModel) {
             item { Eyebrow("Passengers (${players.size})", Modifier.padding(top = 12.dp)) }
             item {
                 Text(
-                    "Tap a locomotive to change that player's train color.",
+                    "Tap a train car to change that player's color.",
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                 )
@@ -166,7 +166,7 @@ fun SetupScreen(vm: GameViewModel) {
                         },
                         modifier = Modifier.padding(end = 4.dp),
                     ) {
-                        LocomotiveBadge(p.color, size = 40.dp)
+                        TrainCarBadge(p.color, size = 48.dp)
                     }
                     OutlinedTextField(
                         value = p.name,

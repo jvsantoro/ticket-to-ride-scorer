@@ -36,3 +36,11 @@ The vintage railroad look (parchment, track strip, ticket stubs, train-car
 buttons, locomotive badges and icon) is original artwork drawn in code; it does
 not use any art from the Ticket to Ride game. Fonts: Playfair Display and
 Source Sans 3, both under the SIL Open Font License (see `licenses/`).
+
+## Sound and motion
+- The final-round whistle (`app/src/main/res/raw/whistle.ogg`) is synthesized
+  from scratch by `tools/whistle.py`. It plays at media volume and stays quiet
+  when the phone is on silent or vibrate.
+- A small train runs across a player's card when they claim a route, scores
+  roll to their new totals, and confetti falls on the results screen. All of it
+  is skipped when the phone's "Remove animations" setting is on.

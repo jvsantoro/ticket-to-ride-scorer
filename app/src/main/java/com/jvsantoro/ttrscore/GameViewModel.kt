@@ -35,6 +35,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var lastAction by mutableStateOf<ActionNote?>(null)
         private set
+    /** Set when a claim starts the final round; the scoreboard plays the whistle and clears it. */
+    var pendingWhistle by mutableStateOf(false)
+        private set
+
+    fun whistlePlayed() {
+        pendingWhistle = false
+    }
 
     val hasGameInProgress: Boolean get() = game?.finishedAt == null && game != null
 
@@ -77,7 +84,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val g = game ?: return
         val points = g.variant.routePoints[length] ?: return
         if (g.trainsLeft(playerId) < length) return
-        save(g.copy(routes = g.routes + RouteEvent(playerId, length, points)))
+        val updated = g.copy(routes = g.routes + RouteEvent(playerId, length, points))
+        if (!g.finalRound && updated.finalRound) pendingWhistle = true
+        save(updated)
         lastAction = ActionNote("${g.player(playerId).name} claimed a $length-train route", "+$points")
     }
 

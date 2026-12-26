@@ -271,30 +271,6 @@ fun ScoreText(value: Int, modifier: Modifier = Modifier, fontSize: Int = 40) {
 // Train pieces
 // ---------------------------------------------------------------------------
 
-/** Round badge in the player's color with a small locomotive drawn on it. */
-@Composable
-fun LocomotiveBadge(color: TrainColor, size: Dp = 40.dp, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(size)
-            .background(color.color, CircleShape)
-            .border(1.dp, Color.Black.copy(alpha = 0.15f), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.size(size * 0.6f)) {
-            val u = this.size.width / 24f
-            val s = Stroke(width = 1.8f * u, cap = StrokeCap.Round)
-            val w = Color.White
-            drawRoundRect(w, Offset(4 * u, 4 * u), Size(16 * u, 12 * u), CornerRadius(3 * u), style = s)
-            drawLine(w, Offset(4 * u, 10 * u), Offset(20 * u, 10 * u), s.width)
-            drawCircle(w, 1.5f * u, Offset(8.5f * u, 18.5f * u), style = s)
-            drawCircle(w, 1.5f * u, Offset(15.5f * u, 18.5f * u), style = s)
-            drawLine(w, Offset(8 * u, 21 * u), Offset(6.5f * u, 23 * u), s.width, StrokeCap.Round)
-            drawLine(w, Offset(16 * u, 21 * u), Offset(17.5f * u, 23 * u), s.width, StrokeCap.Round)
-        }
-    }
-}
-
 /** A row of [count] little train cars in [color]. */
 @Composable
 fun TrainCars(count: Int, color: Color, modifier: Modifier = Modifier) {

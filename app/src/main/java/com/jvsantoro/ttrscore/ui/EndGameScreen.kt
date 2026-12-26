@@ -107,7 +107,7 @@ private fun ClosedPlayerCard(game: Game, score: PlayerScore, onOpen: () -> Unit)
     val tickets = game.tickets[score.player.id].orEmpty()
     PlayerCard(color = score.player.color.color, onClick = onOpen) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            LocomotiveBadge(score.player.color, size = 32.dp)
+            TrainCarBadge(score.player.color, size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(score.player.name, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp))
@@ -150,7 +150,7 @@ private fun OpenPlayerCard(game: Game, score: PlayerScore, vm: GameViewModel) {
     PlayerCard(color = p.color.color) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LocomotiveBadge(p.color)
+                TrainCarBadge(p.color)
                 Spacer(Modifier.width(12.dp))
                 Text(p.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 ScoreText(score.total, fontSize = 36)
