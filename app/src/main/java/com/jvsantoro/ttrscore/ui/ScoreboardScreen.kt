@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -53,6 +55,7 @@ fun ScoreboardScreen(vm: GameViewModel) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     KeepScreenOn()
 
     // Whistle once when a claim starts the final round.
@@ -60,10 +63,14 @@ fun ScoreboardScreen(vm: GameViewModel) {
         if (vm.pendingWhistle) {
             playWhistle(context)
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            // Bring the "Final round!" banner at the top into view. This runs in the
+            // screen's own scope: clearing the flag below restarts this effect, which
+            // would cancel a scroll started inside it.
+            scope.launch {
+                delay(150)
+                listState.animateScrollToItem(0)
+            }
             vm.whistlePlayed()
-            // Bring the "Final round!" banner at the top into view.
-            delay(150)
-            listState.animateScrollToItem(0)
         }
     }
 
