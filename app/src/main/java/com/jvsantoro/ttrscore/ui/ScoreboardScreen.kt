@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -50,6 +52,7 @@ fun ScoreboardScreen(vm: GameViewModel) {
     val rail = Rail.colors
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val listState = rememberLazyListState()
     KeepScreenOn()
 
     // Whistle once when a claim starts the final round.
@@ -58,6 +61,9 @@ fun ScoreboardScreen(vm: GameViewModel) {
             playWhistle(context)
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             vm.whistlePlayed()
+            // Bring the "Final round!" banner at the top into view.
+            delay(150)
+            listState.animateScrollToItem(0)
         }
     }
 
@@ -69,6 +75,7 @@ fun ScoreboardScreen(vm: GameViewModel) {
         bottomBar = { RailBottomButton("End game · score tickets", vm::goToEndGame) },
     ) { pad ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.padding(pad).fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
