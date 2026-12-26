@@ -44,3 +44,10 @@ Source Sans 3, both under the SIL Open Font License (see `licenses/`).
 - A small train runs across a player's card when they claim a route, scores
   roll to their new totals, and confetti falls on the results screen. All of it
   is skipped when the phone's "Remove animations" setting is on.
+
+## iPhone (web app)
+`web/` is the same app as a web page, published by GitHub Actions to
+https://jvsantoro.github.io/ticket-to-ride-scorer/ . On an iPhone, open it in
+Safari, tap Share, then **Add to Home Screen**. It then opens full screen like an
+app and works offline. Games are saved on the phone. iPhones don't let web apps
+vibrate, so the buzzes are Android-only.
